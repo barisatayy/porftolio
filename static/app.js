@@ -14,6 +14,7 @@
 
   // Arka plan kağıt karalamaları için kamera paralaksı
   const camera = { x: 0, y: 0, targetX: 0, targetY: 0 };
+  let requestCanvasDraw = () => {};
 
   const DATA = {
     tr: {
@@ -817,6 +818,7 @@
       tobiTitleEl.textContent = langPack.tobiName;
       tobiInputEl.placeholder = langPack.placeholderHub;
       tobiOutputEl.scrollTop = tobiOutputEl.scrollHeight;
+      requestCanvasDraw();
       return;
     }
 
@@ -828,6 +830,7 @@
     worldEl.style.transform = `translate3d(${-pos.x}px, ${-pos.y - yShift}px, 0) scale(1)`;
     camera.targetX = pos.x;
     camera.targetY = pos.y;
+    requestCanvasDraw();
 
     const activeStationEl = document.querySelector(`.station[data-station-id="${targetId}"]`);
     positionVectorReturnButton(node, activeStationEl);
@@ -967,7 +970,7 @@
     }
   }
 
-  // Arka Plan Defter Karalamaları (Kurşun kalem yıldızlar, notalar, patiler, kod parantezleri)
+  // Arka Plan Defter Karalamaları (Sadece kamera hareket ederken çizim yapar -> mobilde %0 boşta CPU)
   function initDoodleCanvas() {
     const canvas = document.getElementById("doodle-canvas");
     const ctx = canvas.getContext("2d");
@@ -975,7 +978,8 @@
     let h = (canvas.height = window.innerHeight);
 
     const glyphs = ["✦", "☆", "♪", "{ }", "~", "✎", "✧", "⚡", "◦", "#"];
-    const doodles = Array.from({ length: 48 }, (_, i) => ({
+    const count = w < 768 ? 22 : 44;
+    const doodles = Array.from({ length: count }, (_, i) => ({
       x: (Math.random() - 0.5) * 3000,
       y: (Math.random() - 0.5) * 3000,
       glyph: glyphs[i % glyphs.length],
@@ -985,20 +989,14 @@
       alpha: Math.random() * 0.1 + 0.06,
     }));
 
-    window.addEventListener("resize", () => {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
-      renderUniverse(true);
-      if (currentStationId !== "hub") {
-        const node = DATA[currentLang].nodes.find((n) => n.id === currentStationId);
-        const activeStationEl = document.querySelector(`.station[data-station-id="${currentStationId}"]`);
-        if (node) positionVectorReturnButton(node, activeStationEl);
-      }
-    });
+    let rafId = null;
 
-    function draw() {
-      camera.x += (camera.targetX - camera.x) * 0.06;
-      camera.y += (camera.targetY - camera.y) * 0.06;
+    function drawFrame() {
+      rafId = null;
+      const dx = camera.targetX - camera.x;
+      const dy = camera.targetY - camera.y;
+      camera.x += dx * 0.08;
+      camera.y += dy * 0.08;
 
       ctx.clearRect(0, 0, w, h);
       const cx = w / 2;
@@ -1022,9 +1020,34 @@
         ctx.fillText(d.glyph, 0, 0);
         ctx.restore();
       }
-      requestAnimationFrame(draw);
+
+      if (Math.abs(dx) > 0.35 || Math.abs(dy) > 0.35) {
+        rafId = requestAnimationFrame(drawFrame);
+      } else {
+        camera.x = camera.targetX;
+        camera.y = camera.targetY;
+      }
     }
-    requestAnimationFrame(draw);
+
+    requestCanvasDraw = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(drawFrame);
+      }
+    };
+
+    window.addEventListener("resize", () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      renderUniverse(true);
+      if (currentStationId !== "hub") {
+        const node = DATA[currentLang].nodes.find((n) => n.id === currentStationId);
+        const activeStationEl = document.querySelector(`.station[data-station-id="${currentStationId}"]`);
+        if (node) positionVectorReturnButton(node, activeStationEl);
+      }
+      requestCanvasDraw();
+    });
+
+    requestCanvasDraw();
   }
 
   vectorReturnBtn.addEventListener("click", () => navigateToStation("hub"));

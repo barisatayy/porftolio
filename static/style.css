@@ -131,6 +131,10 @@ body {
   opacity: 1;
 }
 
+.wobble-group {
+  filter: url(#pencilWobble);
+}
+
 .hub-marker-wash {
   fill: rgba(244, 185, 66, 0.12);
 }
@@ -489,16 +493,17 @@ body {
 }
 
 #tobi-submit {
-  width: 30px;
-  height: 27px;
+  width: 34px;
+  height: 30px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 10px 16px 12px 15px;
   border: 2px solid var(--ink-dark);
   background: var(--marker-yellow);
   box-shadow: 2px 2px 0px var(--ink-dark);
   color: var(--ink-dark);
-  font-family: inherit;
-  font-weight: 700;
-  font-size: 0.88rem;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
@@ -838,6 +843,19 @@ body {
 }
 
 @media (max-width: 768px) {
+  /* Mobil GPU performans optimizasyonu: SVG türbülans filtresi ve gereksiz blur'ları kapat */
+  .wobble-group {
+    filter: none;
+  }
+  .orbit-node,
+  .sketch-pill,
+  .vector-return-btn,
+  .tobi-dialogue-box {
+    backdrop-filter: none;
+  }
+  .orbit-node.revealed {
+    animation: none;
+  }
   .hud-control {
     top: 12px;
     right: 14px;
