@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barış Atay // Asistan Tobi Defteri</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Shantell+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css?v=8" />
+</head>
+<body>
+  <!-- Arka plan el çizimi karalama / eskiz parçacıkları (kamera kaydıkça kağıt üzerinde paralaks yapar) -->
+  <canvas id="doodle-canvas"></canvas>
+
+  <!-- Sağ üst dil etiketi (kağıt bant / eskiz hapı) -->
+  <div id="hud-top-right" class="hud-control">
+    <button id="btn-lang" class="sketch-pill lang-toggle" aria-label="Change Language">
+      <span id="lang-tr" class="active">TR</span>
+      <span class="divider">/</span>
+      <span id="lang-en">EN</span>
+    </button>
+  </div>
+
+  <!-- Defter Sayfası Kamera Görünümü -->
+  <main id="viewport">
+    <div id="world">
+      <!-- El çizimi titrek kalem efektli hareketli çember ve kesikli kalem rotaları -->
+      <svg id="constellation-svg" viewBox="-2200 -2200 4400 4400" aria-hidden="true">
+        <defs>
+          <!-- Çizgilere gerçek kurşun/mürekkep kalem titrekliği veren SVG filtresi -->
+          <filter id="pencilWobble" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="3" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="5.5" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>
+
+        <!-- Sayfalara giden kesikli el çizimi kalem rotaları -->
+        <g id="tether-lines" filter="url(#pencilWobble)"></g>
+
+        <!-- Merkez sarı fosforlu kalem lekesi -->
+        <circle class="hub-marker-wash" cx="0" cy="0" r="280" />
+
+        <!-- Katmanlı, karikatüristik dönen el çizimi çemberler -->
+        <g class="orbit-spinner-slow" filter="url(#pencilWobble)">
+          <circle id="ring-main" class="orbit-ring-ink" cx="0" cy="0" r="295" />
+          <circle id="ring-highlight" class="orbit-ring-marker" cx="0" cy="0" r="295" />
+        </g>
+        <g class="orbit-spinner-reverse" filter="url(#pencilWobble)">
+          <circle id="ring-inner" class="orbit-ring-pencil" cx="0" cy="0" r="252" />
+        </g>
+        <g class="orbit-spinner-med">
+          <circle id="ring-outer" class="orbit-ring-dots" cx="0" cy="0" r="334" />
+          <!-- Çember etrafında dönen küçük eskiz işaretleri -->
+          <text id="orbiter-doodle-1" class="orbiter-doodle" x="334" y="0">✦</text>
+          <text id="orbiter-doodle-2" class="orbiter-doodle" x="-334" y="0">✧</text>
+        </g>
+      </svg>
+
+      <!-- Çemberin Uçlarındaki 6 El Çizimi Sayfa Etiketi -->
+      <div id="orbital-nodes"></div>
+
+      <!-- Kayarak Gidilen 6 Defter Bölümü -->
+      <div id="spatial-stations"></div>
+
+      <!-- Gidilen Rota Vektörü Üzerinde Beliren El Çizimi Geri Dönüş Oku -->
+      <button id="vector-return-btn" class="vector-return-btn" type="button" aria-label="Geri Dön" hidden>
+        <svg class="vector-return-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 14 C10 13.5, 17 14.5, 22 14"></path>
+          <path d="M15 7 C17.5 9.5, 20 12, 22.5 14 C20 16, 17.5 18.5, 15 21"></path>
+        </svg>
+      </button>
+    </div>
+  </main>
+
+  <!-- Çemberin Ortasında Duran (Sayfaya Gidince Alta Kayan) Minimal Asistan Tobi -->
+  <aside id="tobi-presence" class="tobi-presence hub-mode">
+    <div class="tobi-dialogue-box">
+      <div class="tobi-header-row">
+        <span id="tobi-pulse" class="tobi-dot"></span>
+        <h1 id="tobi-title" class="tobi-title">Asistan Tobi</h1>
+      </div>
+
+      <!-- Tobi'nin kısa ve komik konuşma alanı -->
+      <div id="tobi-output" class="tobi-output" aria-live="polite"></div>
+
+      <!-- Minimal el yazısı tek satır soru girişi (Enter ile gönderilir) -->
+      <form id="tobi-form" class="tobi-input-row" autocomplete="off">
+        <span class="input-prompt-icon">✎</span>
+        <input
+          id="tobi-input"
+          type="text"
+          maxlength="350"
+          placeholder="Tobi'ye buraya karala (Enter)..."
+          aria-label="Tobi'ye soru sor"
+        />
+      </form>
+    </div>
+  </aside>
+
+  <script src="/static/app.js?v=7"></script>
+</body>
+</html>
