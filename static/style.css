@@ -27,6 +27,7 @@ html,
 body {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   /* Parlaklığı düşürülmüş sıcak noktalı eskiz defteri dokusu */
   background-color: var(--paper-base);
@@ -329,7 +330,7 @@ body {
 .tobi-presence.hub-mode {
   top: 50%;
   transform: translate(-50%, -50%) scale(0.94);
-  width: min(334px, 72vw);
+  width: clamp(235px, 34vw, 355px);
 }
 
 .tobi-presence.hub-mode.visible {
@@ -337,9 +338,10 @@ body {
 }
 
 .tobi-presence.station-mode {
-  top: calc(100% - 16px);
+  top: calc(100% - 14px);
+  top: calc(100dvh - 14px);
   transform: translate(-50%, -100%);
-  width: min(700px, 92vw);
+  width: min(720px, 94vw);
 }
 
 .tobi-dialogue-box {
@@ -515,8 +517,9 @@ body {
 .station {
   position: absolute;
   transform: translate(-50%, -50%) scale(0.94);
-  width: min(880px, 90vw);
-  max-height: 61vh;
+  width: min(900px, 92vw);
+  max-height: min(620px, calc(100vh - 240px));
+  max-height: min(620px, calc(100dvh - 240px));
   overflow-y: auto;
   padding: 24px 28px;
   background: var(--paper-card);
@@ -531,8 +534,9 @@ body {
 
 /* PROJELER ÖZEL: Tek büyük kutu DEĞİL, ekrana dağılmış bağımsız el çizimi proje kutuları! */
 .station.scattered-station {
-  width: min(1040px, 93vw);
-  max-height: 64vh;
+  width: min(1060px, 94vw);
+  max-height: min(650px, calc(100vh - 235px));
+  max-height: min(650px, calc(100dvh - 235px));
   background: transparent;
   border: none;
   box-shadow: none;
@@ -827,21 +831,59 @@ body {
   }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 1024px) {
+  .tobi-presence.hub-mode {
+    width: clamp(240px, 42vw, 325px);
+  }
+}
+
+@media (max-width: 768px) {
+  .hud-control {
+    top: 12px;
+    right: 14px;
+  }
   .scattered-projects-canvas {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .grid-2 {
     grid-template-columns: 1fr;
   }
   .station {
-    padding: 18px 18px;
-    max-height: 55vh;
+    width: 94vw;
+    padding: 16px 16px;
+    max-height: calc(100dvh - 220px);
+  }
+  .station-title {
+    font-size: 1.55rem;
   }
   .orbit-node {
-    padding: 6px 14px;
+    padding: 5px 12px;
   }
   .node-title {
-    font-size: 1.2rem;
+    font-size: 1.08rem;
   }
   .tobi-presence.hub-mode {
-    width: min(295px, 75vw);
+    width: clamp(220px, 58vw, 275px);
+  }
+  .tobi-dialogue-box {
+    padding: 12px 14px 10px;
+  }
+  .tobi-output {
+    max-height: 92px;
+    font-size: 0.79rem;
+  }
+  .vector-return-btn {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+@media (max-height: 700px) {
+  .tobi-output {
+    max-height: 84px;
+  }
+  .station {
+    max-height: calc(100dvh - 205px);
   }
 }

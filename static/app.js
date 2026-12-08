@@ -305,16 +305,23 @@
   const tobiFormEl = document.getElementById("tobi-form");
   const tobiInputEl = document.getElementById("tobi-input");
 
-  const STATION_DISTANCE = 1900;
+  const STATION_DISTANCE = 2200;
 
-  function getOrbitRadius() {
-    if (window.innerWidth < 760) {
-      return Math.max(195, Math.round(Math.min(window.innerWidth, window.innerHeight) * 0.38));
+  function getOrbitRadii() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (w < 768) {
+      // Mobil / dar ekranlarda yan etiketlerin taşmaması için ekrana sığan eliptik/kompakt yörünge
+      const rx = Math.max(132, Math.min(200, Math.round(w * 0.36)));
+      const ry = Math.max(175, Math.min(245, Math.round(h * 0.32)));
+      return { rx, ry, r: Math.round((rx + ry) / 2) };
     }
-    return Math.min(335, Math.max(275, Math.round(Math.min(window.innerWidth * 0.34, window.innerHeight * 0.38))));
+    const r = Math.min(345, Math.max(230, Math.round(Math.min(w * 0.31, h * 0.36))));
+    return { rx: r, ry: r, r };
   }
 
-  function syncSvgRings(r) {
+  function syncSvgRings(radii) {
+    const { rx, ry, r } = radii;
     const setR = (id, val) => {
       const el = document.getElementById(id);
       if (el) el.setAttribute("r", String(val));
@@ -329,13 +336,20 @@
     const d2 = document.getElementById("orbiter-doodle-2");
     if (d1) d1.setAttribute("x", String(outerR));
     if (d2) d2.setAttribute("x", String(-outerR));
+
+    // Dar dikey telefonlarda SVG çemberini de orantılı sıkıştır
+    if (svgEl) {
+      const sx = (rx / r).toFixed(3);
+      const sy = (ry / r).toFixed(3);
+      svgEl.style.transform = `scale(${sx}, ${sy})`;
+    }
   }
 
-  function polarToXY(angleDeg, radius) {
+  function polarToXY(angleDeg, radiusX, radiusY = radiusX) {
     const rad = (angleDeg * Math.PI) / 180;
     return {
-      x: Math.round(Math.cos(rad) * radius),
-      y: Math.round(Math.sin(rad) * radius),
+      x: Math.round(Math.cos(rad) * radiusX),
+      y: Math.round(Math.sin(rad) * radiusY),
     };
   }
 
@@ -619,15 +633,15 @@
 
   function renderUniverse(revealImmediately = false) {
     const langPack = DATA[currentLang];
-    const orbitR = getOrbitRadius();
-    syncSvgRings(orbitR);
+    const radii = getOrbitRadii();
+    syncSvgRings(radii);
 
     orbitalContainer.innerHTML = "";
     stationsContainer.innerHTML = "";
     tetherGroupEl.innerHTML = "";
 
     langPack.nodes.forEach((node, idx) => {
-      const orbitPos = polarToXY(node.angle, orbitR);
+      const orbitPos = polarToXY(node.angle, radii.rx, radii.ry);
       const stationPos = polarToXY(node.angle, STATION_DISTANCE);
 
       const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
@@ -754,10 +768,10 @@
     const ty = Math.abs(uy) > 0.001 ? hh / Math.abs(uy) : Infinity;
     let dist = Math.min(tx, ty) + 44;
 
-    const yShift = node.angle === -90 ? 86 : 62;
-    const maxScreenX = window.innerWidth / 2 - 40;
-    const maxScreenDown = window.innerHeight / 2 + yShift - 188;
-    const maxScreenUp = window.innerHeight / 2 - yShift - 38;
+    const yShift = Math.min(96, Math.max(58, Math.round(window.innerHeight * 0.11)));
+    const maxScreenX = window.innerWidth / 2 - 34;
+    const maxScreenDown = window.innerHeight / 2 + yShift - 185;
+    const maxScreenUp = window.innerHeight / 2 - yShift - 34;
 
     if (Math.abs(ux) > 0.001) {
       dist = Math.min(dist, maxScreenX / Math.abs(ux));
@@ -810,7 +824,7 @@
     if (!node) return;
 
     const pos = polarToXY(node.angle, STATION_DISTANCE);
-    const yShift = node.angle === -90 ? 86 : 62;
+    const yShift = Math.min(96, Math.max(58, Math.round(window.innerHeight * 0.11)));
     worldEl.style.transform = `translate3d(${-pos.x}px, ${-pos.y - yShift}px, 0) scale(1)`;
     camera.targetX = pos.x;
     camera.targetY = pos.y;
